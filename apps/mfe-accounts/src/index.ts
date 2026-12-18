@@ -1,15 +1,10 @@
+import type { MountContext, RemoteModule } from '@bank/shell-contract';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHttpClient } from '@bank/http-client';
 import { Panel } from './Panel';
-export const contractVersion = 1;
-export interface Context {
-  readonly mode: 'standalone' | 'integrated';
-  readonly pathname: string;
-  readonly accountId?: string;
-  readonly signal: AbortSignal;
-  readonly navigate: (path: string) => void;
-}
+export const contractVersion: RemoteModule['contractVersion'] = 1;
+export type Context = Omit<MountContext, 'registered'>;
 export interface Account {
   id: string;
   name: string;
@@ -54,7 +49,10 @@ function selected(path: string) {
     return null;
   }
 }
-export function mount(container: HTMLElement, context: Context) {
+export function mount(
+  container: HTMLElement,
+  context: Context,
+): ReturnType<RemoteModule['mount']> {
   const id = selected(context.pathname);
   const controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, context.signal]);

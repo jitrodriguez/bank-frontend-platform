@@ -95,7 +95,7 @@ export function Panel({
           </div>
         </header>
       )}
-      <section aria-label="Cuentas">
+      <section aria-label={standalone ? 'Cuentas' : undefined}>
         {id !== undefined &&
           link(
             '/cuentas',

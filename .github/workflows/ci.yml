@@ -44,7 +44,11 @@ jobs:
       - name: Run workspace tests
         run: pnpm -r run test
 
-      # The initial workspace only contains a private placeholder for the client.
+      - name: Test Shell with federated React and Vue
+        run: |
+          pnpm --filter @bank/shell exec playwright install --with-deps chromium
+          pnpm --filter @bank/shell run test:e2e
+
       - name: Verify distributable HTTP client
         id: package
         run: |

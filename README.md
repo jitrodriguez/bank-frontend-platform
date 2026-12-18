@@ -18,6 +18,10 @@ El workspace agrupa cuatro aplicaciones en `apps/` y la librería HTTP en `packa
 - `pnpm format` aplica Prettier.
 - `pnpm dev` y `pnpm build` delegan en los proyectos que ya definan esos scripts.
 
+## Aplicación integrada
+
+La [guía del Shell](apps/shell/README.md) explica cómo ejecutar Cuentas en React y Movimientos en Vue juntos o por separado, y cómo probar su integración con Playwright.
+
 ## Pruebas
 
 Ejecuta `pnpm build` y `pnpm -r run test` desde la raíz. El cliente HTTP y la Mock API usan Vitest en Node. `pnpm check` comprueba también los tipos de las pruebas y sus auxiliares. El cliente genera sus declaraciones antes de verificar las importaciones del paquete.

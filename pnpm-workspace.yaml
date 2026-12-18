@@ -3,3 +3,9 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: false
+
+# El SDK importa las declaraciones de webpack incluso con Vite.
+packageExtensions:
+  '@module-federation/sdk@2.9.7':
+    dependencies:
+      webpack: ^5.0.0

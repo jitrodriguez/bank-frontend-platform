@@ -1,0 +1,4 @@
+{
+  "accounts": "http://127.0.0.1:5174/remoteEntry.js",
+  "movements": "http://127.0.0.1:5175/remoteEntry.js"
+}

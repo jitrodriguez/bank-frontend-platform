@@ -1,0 +1,118 @@
+body {
+  margin: 0;
+  background: #f3f6fa;
+  color: #142e50;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+.shell-header {
+  background: #002a8d;
+  color: white;
+}
+.shell-header > div,
+#shell {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+.shell-header > div,
+.shell-header nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.shell-header > div {
+  justify-content: space-between;
+}
+.shell-header a {
+  color: inherit;
+  text-decoration: none;
+  padding: 18px 4px 14px;
+  font-weight: 600;
+  border-bottom: 4px solid transparent;
+}
+.shell-header a[aria-current='page'] {
+  border-color: #ff7800;
+}
+.shell-header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shell-header a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+  border-radius: 2px;
+}
+@media (max-width: 32rem) {
+  .shell-header > div,
+  .shell-header nav {
+    gap: 1rem;
+  }
+  .shell-header > div {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .shell-header img {
+    margin-block: 16px;
+  }
+  .shell-header a {
+    padding: 17px 3px 13px;
+    font-size: 0.875rem;
+  }
+}
+.shell-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.shell-panels > section {
+  background: white;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #dce3ec;
+  border-radius: 1rem;
+}
+.shell-panels > section > h2 {
+  margin: 0;
+}
+.shell-panels > section > div > button {
+  background: #0758bf;
+  color: white;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+}
+.shell-loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: #53647b;
+}
+.shell-loading span {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  background: url('./assets/bcp-light.svg') center / 32px 32px no-repeat;
+}
+.shell-loading span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #edeff1;
+  border-top-color: #ff7800;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell-loading span::before {
+    animation: shell-spin 1s linear infinite;
+  }
+}
+@keyframes shell-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

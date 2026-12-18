@@ -1,3 +1,6 @@
 pnpm-lock.yaml
 .demo-build/
 .demo-tools/
+
+apps/shell/test-results/
+apps/shell/playwright-report/
