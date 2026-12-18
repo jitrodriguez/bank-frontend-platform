@@ -1,0 +1,254 @@
+.bank-accounts {
+  --navy: #002a8d;
+  --blue: #0043ce;
+  --accent: #ff7800;
+  --ink: #202e44;
+  --muted: #53647b;
+  --line: #dce4ef;
+  font:
+    16px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  container-type: inline-size;
+  text-align: left;
+}
+.bank-accounts * {
+  box-sizing: border-box;
+}
+.bank-accounts header {
+  background: var(--navy);
+  color: white;
+}
+.bank-accounts header div,
+.bank-accounts .title,
+.bank-accounts button,
+.bank-accounts .back,
+.bank-accounts .identity,
+.bank-accounts small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bank-accounts header div {
+  max-width: 1160px;
+  margin: auto;
+  padding: 18px 5%;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.bank-accounts .loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: var(--muted);
+}
+.bank-accounts .loading span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+}
+.bank-accounts .loading span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #edeff1;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bank-accounts .loading span::before {
+    animation: accounts-spin 1s linear infinite;
+  }
+}
+@keyframes accounts-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bank-accounts section {
+  max-width: 740px;
+  margin: auto;
+  padding: 60px 24px;
+}
+.bank-accounts.embedded section {
+  padding: 12px 0;
+}
+.bank-accounts .title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.bank-accounts h1,
+.bank-accounts h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+.bank-accounts h1 {
+  color: var(--navy);
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.bank-accounts button,
+.bank-accounts a {
+  font: inherit;
+  text-decoration: none;
+  color: var(--blue);
+  font-weight: 600;
+}
+.bank-accounts button,
+.bank-accounts .back {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 10px 0;
+  width: fit-content;
+}
+.bank-accounts button:hover,
+.bank-accounts .back:hover {
+  text-decoration: underline;
+}
+.bank-accounts .back {
+  margin-bottom: 20px;
+}
+.bank-accounts :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+.bank-accounts ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+.bank-accounts .row,
+.bank-accounts article,
+.bank-accounts .notice {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px #002a8d0e;
+  background: white;
+  padding: 26px;
+}
+.bank-accounts .row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.bank-accounts .row:hover {
+  border-color: var(--blue);
+  background: #f8fbff;
+}
+.bank-accounts .symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #edf4ff;
+  color: var(--blue);
+}
+.bank-accounts .row > svg {
+  color: var(--blue);
+}
+.bank-accounts .row strong {
+  display: block;
+  color: var(--ink);
+  font-size: 18px;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.bank-accounts .available {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bank-accounts .available strong {
+  font-size: 21px;
+}
+.bank-accounts h2 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.bank-accounts .balance {
+  background: #f1f5fb;
+  padding: 22px;
+  margin: 24px 0;
+  border-radius: 10px;
+}
+.bank-accounts .balance strong {
+  display: block;
+  color: var(--navy);
+  font-size: clamp(22px, 6cqw, 32px);
+  overflow-wrap: anywhere;
+}
+.bank-accounts dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  margin: 0;
+  color: var(--muted);
+}
+.bank-accounts dd {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bank-accounts small {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bank-accounts small svg {
+  width: 17px;
+  flex-shrink: 0;
+}
+.bank-accounts .notice p {
+  margin: 0 0 16px;
+}
+.bank-accounts .notice button {
+  background: var(--accent);
+  color: #101d35;
+  border-radius: 30px;
+  padding: 12px 24px;
+}
+@container (max-width:540px) {
+  .bank-accounts section {
+    padding: 32px 16px;
+  }
+  .bank-accounts h1 {
+    font-size: 24px;
+  }
+  .bank-accounts .row,
+  .bank-accounts article {
+    padding: 18px 14px;
+    gap: 10px;
+  }
+  .bank-accounts .row {
+    grid-template-columns: 1fr auto auto;
+    font-size: 13px;
+  }
+  .bank-accounts .row .symbol {
+    display: none;
+  }
+  .bank-accounts .row strong {
+    font-size: 16px;
+  }
+  .bank-accounts .row > svg {
+    width: 16px;
+  }
+  .bank-accounts .title {
+    margin-bottom: 16px;
+  }
+}
