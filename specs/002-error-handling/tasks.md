@@ -2,11 +2,13 @@
 
 [Especificación aprobada](spec.md) · [Plan aprobado](plan.md)
 
-Las 14 tareas están implementadas y sus pruebas locales pasaron. La columna de pruebas describe los casos reproducibles. Las [pruebas de 001](../../packages/http-client/test/client.test.mjs) se conservan como regresión y su evidencia sigue en [001 · Tareas](../001-http-client/tasks.md).
+Las rutas de prueba reflejan la [migración 009](../009-vitest-typescript/tasks.md). La evidencia previa se conserva en [la revisión 8093a3f](https://github.com/jitrodriguez/bank-frontend-platform/blob/8093a3f/specs/002-error-handling/tasks.md).
+
+Las 14 tareas están implementadas y sus pruebas locales pasaron. La columna de pruebas describe los casos reproducibles. Las [pruebas de 001](../../packages/http-client/test/client.test.ts) se conservan como regresión y su evidencia sigue en [001 · Tareas](../001-http-client/tasks.md).
 
 ## Tareas y pruebas
 
-Los cambios de la librería se limitan a `packages/http-client/src/`, con exportaciones desde `index.ts`. Cada fila tiene en `packages/http-client/test/error-handling.test.mjs` un caso de `node:test` cuyo nombre empiece por el identificador del criterio entre corchetes, por ejemplo `[AC-01]`. Se usan Fetch inyectado, datos ficticios y un reloj simulado para los plazos. Las pruebas adicionales de paquete e integración se detallan debajo.
+Los cambios de la librería se limitan a `packages/http-client/src/`, con exportaciones desde `index.ts`. Cada fila tiene en `packages/http-client/test/error-handling.test.ts` un caso de Vitest cuyo nombre empiece por el identificador del criterio entre corchetes, por ejemplo `[AC-01]`. Se usan Fetch inyectado, datos ficticios y un reloj simulado para los plazos. Las pruebas adicionales de paquete e integración se detallan debajo.
 
 | Estado     | Tarea                                                                                                          | FR                  | AC    | Prueba o evidencia esperada                                                                                                                                                                                                                                                                                  |
 | ---------- | -------------------------------------------------------------------------------------------------------------- | ------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -37,7 +39,7 @@ Ejecutar desde la raíz con las versiones de Node y pnpm del repositorio. Para a
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter @bank/http-client run build
-node --test --test-name-pattern='AC-13' packages/http-client/test/error-handling.test.mjs
+pnpm --filter @bank/http-client exec vitest run test/error-handling.test.ts -t 'AC-13'
 pnpm --filter @bank/http-client run test
 pnpm check
 pnpm build
@@ -53,20 +55,20 @@ RUNNER_TEMP=$(mktemp -d) npm_config_cache=$(mktemp -d) bash .github/verify-packa
 
 ### Casos superados
 
-- [`[AC-01] identifica las siete categorías y descarta errores ajenos`](../../packages/http-client/test/error-handling.test.mjs#L33)
-- [`[AC-02] rechaza configuración inválida antes del envío`](../../packages/http-client/test/error-handling.test.mjs#L70)
-- [`[AC-03] mantiene TypeError para destinos prohibidos`](../../packages/http-client/test/error-handling.test.mjs#L84)
-- [`[AC-04] aísla fallos de preparación del POST`](../../packages/http-client/test/error-handling.test.mjs#L99)
-- [`[AC-05] conserva datos de negocio sin exponerlos en el mensaje ni en consola`](../../packages/http-client/test/error-handling.test.mjs#L119)
-- [`[AC-06] conserva el estado 503 sin JSON utilizable`](../../packages/http-client/test/error-handling.test.mjs#L141)
-- [`[AC-07] identifica JSON inválido tras una lectura completa`](../../packages/http-client/test/error-handling.test.mjs#L158)
-- [`[AC-08] conserva respuestas sin contenido y valores JSON falsos`](../../packages/http-client/test/error-handling.test.mjs#L170)
-- [`[AC-09] distingue interrupción de transporte de fallo de análisis`](../../packages/http-client/test/error-handling.test.mjs#L184)
-- [`[AC-10] conserva las señales originales y cancela de forma aislada`](../../packages/http-client/test/error-handling.test.mjs#L200)
-- [`[AC-11] no impone un plazo por defecto`](../../packages/http-client/test/error-handling.test.mjs#L226)
-- [`[AC-12] prioriza el plazo local sin alterar el global`](../../packages/http-client/test/error-handling.test.mjs#L236)
-- [`[AC-13] gana el primer evento durante la lectura, incluso con 503`](../../packages/http-client/test/error-handling.test.mjs#L269)
-- [`[AC-13] elimina escuchas y temporizadores al finalizar`](../../packages/http-client/test/error-handling.test.mjs#L302)
-- [`[AC-14] realiza un único intento por método y fallo`](../../packages/http-client/test/error-handling.test.mjs#L321)
-- [`[AC-13] cierra una respuesta HTTP en curso al cancelar`](../../packages/http-client/test/error-handling.test.mjs#L362)
-- [`[AC-14] el servidor recibe un solo POST fallido`](../../packages/http-client/test/error-handling.test.mjs#L396)
+- [`[AC-01] identifica las siete categorías y descarta errores ajenos`](../../packages/http-client/test/error-handling.test.ts#L38)
+- [`[AC-02] rechaza configuración inválida antes del envío`](../../packages/http-client/test/error-handling.test.ts#L76)
+- [`[AC-03] mantiene TypeError para destinos prohibidos`](../../packages/http-client/test/error-handling.test.ts#L92)
+- [`[AC-04] aísla fallos de preparación del POST`](../../packages/http-client/test/error-handling.test.ts#L107)
+- [`[AC-05] conserva datos de negocio sin exponerlos en el mensaje ni en consola`](../../packages/http-client/test/error-handling.test.ts#L128)
+- [`[AC-06] conserva el estado 503 sin JSON utilizable`](../../packages/http-client/test/error-handling.test.ts#L151)
+- [`[AC-07] identifica JSON inválido tras una lectura completa`](../../packages/http-client/test/error-handling.test.ts#L169)
+- [`[AC-08] conserva respuestas sin contenido y valores JSON falsos`](../../packages/http-client/test/error-handling.test.ts#L182)
+- [`[AC-09] distingue interrupción de transporte de fallo de análisis`](../../packages/http-client/test/error-handling.test.ts#L196)
+- [`[AC-10] conserva las señales originales y cancela de forma aislada`](../../packages/http-client/test/error-handling.test.ts#L213)
+- [`[AC-11] no impone un plazo por defecto`](../../packages/http-client/test/error-handling.test.ts#L240)
+- [`[AC-12] prioriza el plazo local sin alterar el global`](../../packages/http-client/test/error-handling.test.ts#L250)
+- [`[AC-13] gana el primer evento durante la lectura, incluso con 503`](../../packages/http-client/test/error-handling.test.ts#L285)
+- [`[AC-13] elimina escuchas y temporizadores al finalizar`](../../packages/http-client/test/error-handling.test.ts#L318)
+- [`[AC-14] realiza un único intento por método y fallo`](../../packages/http-client/test/error-handling.test.ts#L337)
+- [`[AC-13] cierra una respuesta HTTP en curso al cancelar`](../../packages/http-client/test/error-handling.test.ts#L383)
+- [`[AC-14] el servidor recibe un solo POST fallido`](../../packages/http-client/test/error-handling.test.ts#L417)

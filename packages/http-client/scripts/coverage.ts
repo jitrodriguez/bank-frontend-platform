@@ -1,17 +1,17 @@
 import { resolve } from 'node:path';
 
 export const minimum = 95;
-const metrics = { lines: 'L', branches: 'BR', functions: 'FN' };
+const metrics = { lines: 'L', branches: 'BR', functions: 'FN' } as const;
 
-// Node only lists loaded files. Compare LCOV with the package inventory
+// Compare LCOV with the package inventory
 // before accepting the aggregate percentages, including nested modules.
-export function verifyCoverage(files, report) {
+export function verifyCoverage(files: string[], report: string | undefined) {
   if (!files.length) throw new Error('No hay módulos JavaScript en dist');
   if (!report?.trim()) throw new Error('Informe LCOV ausente o vacío');
   const missing = new Set(files.map((file) => resolve(file)));
   const totals = { LF: 0, LH: 0, BRF: 0, BRH: 0, FNF: 0, FNH: 0 };
-  let current;
-  let counts;
+  let current: string | undefined;
+  let counts: Record<string, number> = {};
   for (const line of report.split(/\r?\n/)) {
     if (line.startsWith('SF:')) {
       if (current) throw new Error('Registro LCOV truncado: ' + current);
@@ -22,8 +22,8 @@ export function verifyCoverage(files, report) {
     } else if (line === 'end_of_record') {
       if (!current) throw new Error('Registro LCOV sin módulo');
       for (const prefix of Object.values(metrics)) {
-        const found = counts[prefix + 'F'];
-        const hit = counts[prefix + 'H'];
+        const found = counts[`${prefix}F`];
+        const hit = counts[`${prefix}H`];
         if (
           found === undefined ||
           hit === undefined ||
@@ -33,12 +33,12 @@ export function verifyCoverage(files, report) {
           throw new Error(
             'Contadores LCOV incompletos o inválidos: ' + current,
           );
-        totals[prefix + 'F'] += found;
-        totals[prefix + 'H'] += hit;
+        totals[`${prefix}F`] += found;
+        totals[`${prefix}H`] += hit;
       }
       current = undefined;
     } else if (/^(L|BR|FN)[FH]:/.test(line)) {
-      const [key, value] = line.split(':');
+      const [key = '', value] = line.split(':');
       if (
         !current ||
         key in counts ||
@@ -53,10 +53,10 @@ export function verifyCoverage(files, report) {
   if (missing.size)
     throw new Error('Sin cobertura registrada: ' + [...missing].join(', '));
 
-  // Compare counts before rounding the percentages displayed by Node.
+  // Compare counts before rounding the percentages displayed by Vitest.
   for (const [name, prefix] of Object.entries(metrics)) {
-    const hits = totals[prefix + 'H'];
-    const total = totals[prefix + 'F'];
+    const hits = totals[`${prefix}H`];
+    const total = totals[`${prefix}F`];
     if (hits * 100 < minimum * total)
       throw new Error(
         `${name}: ${(100 * hits) / total}% (${hits}/${total}), mínimo ${minimum}%`,

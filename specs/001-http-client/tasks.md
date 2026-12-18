@@ -2,7 +2,9 @@
 
 [Especificación](spec.md) · [Plan](plan.md)
 
-La [verificación inicial](https://github.com/jitrodriguez/bank-frontend-platform/actions/runs/50331264899) dejó tres casos pendientes de comprobar. La [PR #4](https://github.com/jitrodriguez/bank-frontend-platform/pull/4/checks) incorpora T-01, T-02 y T-08. Cada criterio se identifica en las [pruebas del cliente](../../packages/http-client/test/client.test.mjs) o en el [consumidor externo](../../.github/verify-package.sh).
+Las rutas de prueba reflejan la [migración 009](../009-vitest-typescript/tasks.md). La evidencia previa se conserva en [la revisión 8093a3f](https://github.com/jitrodriguez/bank-frontend-platform/blob/8093a3f/specs/001-http-client/tasks.md).
+
+La [verificación inicial](https://github.com/jitrodriguez/bank-frontend-platform/actions/runs/50331264899) dejó tres casos pendientes de comprobar. La [PR #4](https://github.com/jitrodriguez/bank-frontend-platform/pull/4/checks) incorpora T-01, T-02 y T-08. Cada criterio se identifica en las [pruebas del cliente](../../packages/http-client/test/client.test.ts) o en el [consumidor externo](../../.github/verify-package.sh).
 
 | Estado     | Tarea                                          | FR           | AC    | Prueba o evidencia                                                                                                              |
 | ---------- | ---------------------------------------------- | ------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------- |

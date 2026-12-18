@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { verifyCoverage } from '../../scripts/coverage.mjs';
+import { test } from 'vitest';
+import { verifyCoverage } from '../../scripts/coverage.ts';
 
 const file = 'dist/nested/sample.js';
 const sample = `TN:
@@ -65,4 +65,39 @@ test('[005 AC-07] rechaza inventario o informe incompleto', () => {
       ),
     /Sin cobertura registrada: .*missing.js/,
   );
+});
+
+for (const metric of ['L', 'BR', 'FN']) {
+  test(`[009 AC-05] ${metric} distingue el 95 % de un 94,999 %`, () => {
+    const boundary = sample
+      .replaceAll(':19', ':20')
+      .replace(metric + 'F:20', metric + 'F:100000')
+      .replace(metric + 'H:20', metric + 'H:95000');
+    verifyCoverage([file], boundary);
+    assert.throws(
+      () => verifyCoverage([file], boundary.replace('95000', '94999')),
+      /94999\/100000/,
+    );
+  });
+}
+
+test('[009 AC-05] pondera módulos por número de líneas', () => {
+  const other = 'dist/small.js';
+  verifyCoverage(
+    [file, other],
+    sample.replace('LF:20', 'LF:99').replace('LH:19', 'LH:99') +
+      sample
+        .replace(file, other)
+        .replace('LF:20', 'LF:1')
+        .replace('LH:19', 'LH:0'),
+  );
+});
+
+test('[009 AC-06] rechaza contadores duplicados, inválidos o excesivos', () => {
+  for (const counter of ['LH:19\nLH:19', 'LH:-1', 'LH:1.5', 'LH:21']) {
+    assert.throws(
+      () => verifyCoverage([file], sample.replace('LH:19', counter)),
+      /inválido/,
+    );
+  }
 });
