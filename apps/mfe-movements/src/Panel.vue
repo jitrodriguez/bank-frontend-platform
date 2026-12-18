@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, watch, onUnmounted, ref, shallowRef } from 'vue';
+import { list, listState, originOf, safeSearch } from './presentation';
 import type { Context } from './index';
 import { client, read, date, amount } from './data';
 import Register from './Register.vue';
@@ -10,7 +11,7 @@ const { context, signal } = defineProps<{
   signal: AbortSignal;
 }>();
 const standalone = context.mode === 'standalone';
-const list = '/movimientos';
+
 const adding = context.pathname.replace(/\/$/, '') === list + '/nuevo';
 const listing =
   context.accountId !== undefined ||
@@ -36,7 +37,30 @@ function load() {
 }
 load();
 const data = computed(() => state.value.data);
-const query = ref('');
+const path = context.pathname;
+const saved = listState(context.entry?.state, path, context.accountId);
+const origin =
+  !adding && !standalone ? originOf(context.entry?.state, path) : undefined;
+const query = ref(saved?.search ?? '');
+if (saved) {
+  let frame: number | undefined;
+  watch(data, async (result) => {
+    if (result?.view !== 'list') return;
+    await nextTick();
+    if (signal.aborted) return;
+    frame = requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      const limit = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      window.scrollTo(0, Math.min(saved.scrollY, limit));
+    });
+  });
+  onUnmounted(() => {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+  });
+}
 const results = computed(() =>
   data.value?.view === 'list'
     ? data.value.items.filter((m) =>
@@ -44,7 +68,7 @@ const results = computed(() =>
       )
     : [],
 );
-function follow(event: MouseEvent) {
+function follow(event: MouseEvent, action: 'open' | 'back' | 'form') {
   if (
     event.ctrlKey ||
     event.altKey ||
@@ -54,7 +78,19 @@ function follow(event: MouseEvent) {
   )
     return;
   event.preventDefault();
-  context.navigate((event.currentTarget as HTMLAnchorElement).pathname);
+  const target = (event.currentTarget as HTMLAnchorElement).pathname;
+  if (action === 'open') {
+    context.entry?.replace({
+      path,
+      search: safeSearch(query.value),
+      scrollY: Math.max(0, window.scrollY),
+    });
+    context.navigate(target, { path: target, origin: path });
+  } else if (action === 'back' && context.entry) {
+    context.entry.back();
+  } else {
+    context.navigate(target);
+  }
 }
 </script>
 <template>
@@ -67,8 +103,17 @@ function follow(event: MouseEvent) {
       </div>
     </header>
     <section aria-label="Movimientos">
-      <a v-if="!listing" class="back" :href="list" @click="follow"
-        >← Volver a movimientos</a
+      <a
+        v-if="!listing"
+        class="back"
+        :href="origin ?? list"
+        @click="follow($event, adding ? 'form' : 'back')"
+        >←
+        {{
+          origin && origin !== list
+            ? 'Volver a mi cuenta'
+            : 'Volver a movimientos'
+        }}</a
       >
       <div v-if="standalone || context.accountId === undefined" class="title">
         <h1>{{ !standalone && listing ? 'Todos los movimientos' : title }}</h1>
@@ -76,7 +121,7 @@ function follow(event: MouseEvent) {
           v-if="listing && context.accountId === undefined"
           class="primary"
           href="/movimientos/nuevo"
-          @click="follow"
+          @click="follow($event, 'form')"
           ><span aria-hidden="true">＋</span>Registrar</a
         >
       </div>
@@ -167,7 +212,7 @@ function follow(event: MouseEvent) {
           <li v-for="item in results" :key="item.id">
             <a
               :href="list + '/' + encodeURIComponent(item.id)"
-              @click="follow"
+              @click="follow($event, 'open')"
               class="row"
             >
               <span aria-hidden="true" class="initial">{{

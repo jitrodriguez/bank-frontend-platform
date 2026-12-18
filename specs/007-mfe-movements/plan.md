@@ -15,3 +15,13 @@ Vite expone movements/mount en el puerto 5175. contractVersion 1 y mount(contain
 ## Verificación
 
 Vitest y DOM simulado para errores y concurrencia. Chromium con API ficticia para comprobar navegación, registro, adaptación móvil y montaje federado. Desde raíz ejecutar pnpm check, pnpm build y pnpm -r run test.
+
+## Navegación contextual
+
+Según el contrato v1 de la 004 en `movimientos.md`, el Shell ofrece `entry?` con `state: unknown`, `replace(state)` y `back()`. Vue llama a `entry?.replace({ path, search, scrollY })` antes de `navigate(detailPath, { path: detailPath, origin: path })`. El enlace conserva su destino real. El clic simple ejecuta solo `entry.back()`. El Shell valida el origen y resuelve la alternativa. Sin la extensión, Vue llama a `navigate('/movimientos')`.
+
+En autónomo, `standalone.ts` implementa el mismo contrato sobre `history.state.movements`. Reemplaza la entrada de lista, agrega el detalle y vuelve con Atrás para preservar Adelante. Si falta el origen general, sustituye el detalle por la lista. Cada popstate monta la ruta actual. El adaptador controla la restauración manual solo mientras está activo.
+
+`presentation.ts` verifica ruta, identificador técnico de la cuenta, tipos y posición finita no negativa. Limita los filtros a 1024 caracteres y omite indicios de información sensible mediante una heurística que no garantiza detectar todo el texto privado. Cada visita tiene su propia entrada. En `Panel.vue` el filtro inicial se aplica al GET habitual. Tras `nextTick` y `requestAnimationFrame`, Vue acota la posición al alto disponible. El desmontaje cancela el cuadro y la señal de aborto invalida el desplazamiento pendiente.
+
+Verificar con Vitest y Chromium, incluidos listados largos, respuestas demoradas, recarga del detalle y dos cuentas distintas.
