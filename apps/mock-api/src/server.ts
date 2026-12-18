@@ -14,7 +14,7 @@ type Account = {
   balanceCents: number;
 };
 
-type Movement = {
+export type Movement = {
   id: string;
   accountId: string;
   type: 'credit' | 'debit';
@@ -52,7 +52,7 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
   }
 }
 
-export function createMockServer() {
+export function initialData() {
   const accounts: Account[] = [
     {
       id: 'acc-1',
@@ -83,7 +83,24 @@ export function createMockServer() {
     },
   ];
 
-  function addMovement(data: unknown, res: ServerResponse) {
+  return { accounts, movements };
+}
+
+export interface Storage {
+  read(resource: 'accounts' | 'movements', id?: string): Promise<unknown[]>;
+  save(
+    movement: Movement,
+    req: IncomingMessage,
+  ): Promise<'ok' | 'quota' | 'overflow'>;
+}
+
+export function createHandler(storage?: Storage) {
+  const { accounts, movements } = initialData();
+  async function addMovement(
+    data: unknown,
+    res: ServerResponse,
+    req: IncomingMessage,
+  ) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
       return fail(
         res,
@@ -127,7 +144,7 @@ export function createMockServer() {
     }
     const balance =
       account.balanceCents + (type === 'credit' ? amountCents : -amountCents);
-    if (!Number.isSafeInteger(balance)) {
+    if (!storage && !Number.isSafeInteger(balance)) {
       return fail(
         res,
         400,
@@ -144,52 +161,104 @@ export function createMockServer() {
       concept: concept.trim(),
       createdAt: new Date().toISOString(),
     };
-    account.balanceCents = balance;
-    movements.unshift(movement);
+    if (storage) {
+      const result = await storage.save(movement, req);
+      if (result === 'quota') {
+        res.setHeader('Retry-After', '60');
+        return fail(
+          res,
+          429,
+          'RATE_LIMIT',
+          'Máximo de 10 registros por minuto. Espera un minuto.',
+        );
+      }
+      if (result === 'overflow')
+        return fail(
+          res,
+          400,
+          'INVALID_AMOUNT',
+          'El saldo excedería el rango de enteros seguros.',
+        );
+    } else {
+      account.balanceCents = balance;
+      movements.unshift(movement);
+    }
     res.setHeader('Location', '/api/movements/' + movement.id);
     send(res, 201, movement);
   }
 
-  return createServer(async (req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Cache-Control', 'no-store');
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204, {
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
-      });
-      return res.end();
-    }
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    try {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'no-store');
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+        });
+        return res.end();
+      }
 
-    const { pathname, searchParams } = new URL(
-      'http://localhost/' + (req.url ?? '').replace(/^\//, ''),
-    );
-    const delay = searchParams.get('delay') ?? '0';
-    if (!/^\d+$/.test(delay) || Number(delay) > 10000) {
-      return fail(res, 400, 'INVALID_DELAY', 'Usa una demora de 0 a 10000 ms.');
-    }
-    if (Number(delay)) await wait(Number(delay));
-    if (searchParams.get('error') === 'true') {
-      return fail(res, 500, 'SIMULATED_ERROR', 'Error simulado.');
-    }
+      const { pathname, searchParams } = new URL(
+        'http://localhost/' + (req.url ?? '').replace(/^\//, ''),
+      );
+      const delay = searchParams.get('delay') ?? '0';
+      if (!/^\d+$/.test(delay) || Number(delay) > 10000) {
+        return fail(
+          res,
+          400,
+          'INVALID_DELAY',
+          'Usa una demora de 0 a 10000 ms.',
+        );
+      }
+      if (Number(delay)) await wait(Number(delay));
+      if (searchParams.get('error') === 'true') {
+        return fail(res, 500, 'SIMULATED_ERROR', 'Error simulado.');
+      }
 
-    if (req.method === 'POST' && pathname === '/api/movements') {
-      return addMovement(await readBody(req), res);
+      if (req.method === 'POST' && pathname === '/api/movements') {
+        return await addMovement(await readBody(req), res, req);
+      }
+      const match = /^\/api\/(accounts|movements)(?:\/([^/]+))?$/.exec(
+        pathname,
+      );
+      if (req.method !== 'GET' || !match) {
+        return fail(res, 404, 'NOT_FOUND', 'Ruta no encontrada.');
+      }
+      const [, resource, id] = match;
+      if (storage) {
+        const rows = await storage.read(
+          resource === 'accounts' ? 'accounts' : 'movements',
+          id,
+        );
+        if (!id)
+          return send(
+            res,
+            200,
+            searchParams.get('empty') === 'true' ? [] : rows,
+          );
+        if (rows.length) return send(res, 200, rows[0]);
+      } else {
+        const items = resource === 'accounts' ? accounts : movements;
+        if (!id)
+          return send(
+            res,
+            200,
+            searchParams.get('empty') === 'true' ? [] : items,
+          );
+        const item = items.find((entry) => entry.id === id);
+        if (item) return send(res, 200, item);
+      }
+      if (resource === 'accounts')
+        return fail(res, 404, 'ACCOUNT_NOT_FOUND', 'Cuenta no encontrada.');
+      return fail(res, 404, 'MOVEMENT_NOT_FOUND', 'Movimiento no encontrado.');
+    } catch {
+      fail(res, 503, 'UNAVAILABLE', 'Servicio temporalmente no disponible.');
     }
-    const match = /^\/api\/(accounts|movements)(?:\/([^/]+))?$/.exec(pathname);
-    if (req.method !== 'GET' || !match) {
-      return fail(res, 404, 'NOT_FOUND', 'Ruta no encontrada.');
-    }
-    const [, resource, id] = match;
-    const items = resource === 'accounts' ? accounts : movements;
-    if (!id)
-      return send(res, 200, searchParams.get('empty') === 'true' ? [] : items);
-    const item = items.find((entry) => entry.id === id);
-    if (item) return send(res, 200, item);
-    if (resource === 'accounts')
-      return fail(res, 404, 'ACCOUNT_NOT_FOUND', 'Cuenta no encontrada.');
-    return fail(res, 404, 'MOVEMENT_NOT_FOUND', 'Movimiento no encontrado.');
-  });
+  };
+}
+export function createMockServer(storage?: Storage) {
+  return createServer(createHandler(storage));
 }
 
 if (

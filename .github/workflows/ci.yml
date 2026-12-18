@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -31,6 +31,9 @@ jobs:
         run: |
           npm install --global "$(node -p 'require("./package.json").packageManager')"
           pnpm install --frozen-lockfile
+
+      - name: Test deployment selection
+        run: ruby deploy/affected.test.rb
 
       - name: Lint, format and typecheck
         run: pnpm check
@@ -60,3 +63,83 @@ jobs:
           path: ${{ runner.temp }}/http-package/*.tgz
           if-no-files-found: error
           retention-days: 14
+
+  deploy:
+    name: Deploy affected projects
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select projects since last successful main run
+        id: selection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$tip" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is on main. Refusing to publish stale code."
+            exit 1
+          fi
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          base=${base:-$BEFORE}
+          git merge-base --is-ancestor "$base" HEAD
+          targets=$(ruby deploy/affected.rb "$base")
+          echo "Changes since $base. Projects to deploy: ${targets:-none}"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.selection.outputs.targets != ''
+        with:
+          node-version-file: .nvmrc
+
+      - name: Prepare production artifacts
+        if: steps.selection.outputs.targets != ''
+        env:
+          TARGETS: ${{ steps.selection.outputs.targets }}
+        run: |
+          set -euo pipefail
+          npm install --global "$(node -p 'require("./package.json").packageManager')" vercel@65.16.0
+          pnpm install --frozen-lockfile
+          if [[ "$TARGETS" == *accounts* || "$TARGETS" == *movements* ]]; then
+            pnpm --filter @bank/http-client run build
+          fi
+          for target in $TARGETS; do
+            if [[ "$target" == api ]]; then
+              sh deploy/api.sh
+            else
+              out=$(sh deploy/frontend.sh "$target")
+              mv "$out" ".demo-build/$target"
+            fi
+          done
+
+      - name: Publish production artifacts
+        if: steps.selection.outputs.targets != ''
+        env:
+          TARGETS: ${{ steps.selection.outputs.targets }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_CWwbEya3WhPGduFWO8soopZz
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?Configure VERCEL_TOKEN in GitHub Actions secrets}"
+          for target in $TARGETS; do
+            case "$target" in
+              api) export VERCEL_PROJECT_ID=prj_Id3qgZRWWxiC6Sxsrk0bSHQisMPy ;;
+              accounts) export VERCEL_PROJECT_ID=prj_RsqXu6p21XGb9wB4EFNtSN7Nk7Oc ;;
+              movements) export VERCEL_PROJECT_ID=prj_TgipCUsmc032BnGH8RmnAq1uRQ5g ;;
+              shell) export VERCEL_PROJECT_ID=prj_Rcirg0LGN34wKiTRypNFGggeob1O ;;
+              *) exit 1 ;;
+            esac
+            echo "Deploying bank-demo-$target"
+            (cd ".demo-build/$target" && vercel deploy --prod --yes --token "$VERCEL_TOKEN")
+          done
