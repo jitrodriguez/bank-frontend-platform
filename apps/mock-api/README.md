@@ -1,27 +1,34 @@
 # API simulada
 
-Desde `apps/mock-api`, con Node 22.18+ de la serie 22, sin instalar paquetes:
+Desde la raíz del monorepo con Node 22.23.1 y pnpm 11.9.0:
 
 ```sh
-node src/server.ts
-# En otra terminal
-node --test test/server.test.mjs
+pnpm install --frozen-lockfile
+pnpm --filter @bank/mock-api dev
 ```
 
-Escucha en `http://127.0.0.1:3001`. Usa `PORT=4000 node src/server.ts` para cambiar el puerto.
+También puedes ejecutar `pnpm dev` para iniciar las aplicaciones del workspace.
+Para iniciar solo la API sin reinicio automático usa `pnpm --filter @bank/mock-api start`.
+Node ejecuta directamente `src/server.ts` sin dependencias de ejecución.
+
+```sh
+pnpm --filter @bank/mock-api test
+pnpm check
+```
+
+Escucha en `http://127.0.0.1:3001`. Usa `PORT=4000 pnpm --filter @bank/mock-api start` para cambiar el puerto.
 Permite CORS sin credenciales. Cada instancia empieza con los mismos datos ficticios.
-Los cambios se pierden al reiniciar. Para comprobar tipos con TypeScript se necesitan
-las declaraciones de desarrollo de `@types/node` disponibles en el workspace.
+Los cambios se pierden al reiniciar.
 
 ## Contrato JSON
 
-| Método y ruta | Respuesta |
-| --- | --- |
-| GET /api/accounts | 200, arreglo de cuentas |
-| GET /api/accounts/:id | 200, una cuenta |
-| GET /api/movements | 200, arreglo de movimientos con las altas al inicio |
-| GET /api/movements/:id | 200, un movimiento |
-| POST /api/movements | 201, movimiento creado y cabecera Location con su ruta |
+| Método y ruta          | Respuesta                                              |
+| ---------------------- | ------------------------------------------------------ |
+| GET /api/accounts      | 200, arreglo de cuentas                                |
+| GET /api/accounts/:id  | 200, una cuenta                                        |
+| GET /api/movements     | 200, arreglo de movimientos con las altas al inicio    |
+| GET /api/movements/:id | 200, un movimiento                                     |
+| POST /api/movements    | 201, movimiento creado y cabecera Location con su ruta |
 
 Los identificadores son cadenas. Los importes y saldos son enteros seguros en centavos.
 La moneda es `PEN` o `USD`. Las fechas usan ISO 8601 en UTC.
@@ -29,7 +36,12 @@ La moneda es `PEN` o `USD`. Las fechas usan ISO 8601 en UTC.
 Ejemplo de GET /api/accounts/acc-1 al iniciar:
 
 ```json
-{"id":"acc-1","name":"Cuenta diaria","currency":"PEN","balanceCents":125000}
+{
+  "id": "acc-1",
+  "name": "Cuenta diaria",
+  "currency": "PEN",
+  "balanceCents": 125000
+}
 ```
 
 La segunda cuenta, `acc-2`, opera en USD. Hay movimientos iniciales `mov-1` y `mov-2`.
@@ -80,11 +92,14 @@ la lista vacía. Ningún parámetro cambia las solicitudes siguientes.
 Ejemplo de respuesta 400:
 
 ```json
-{"code":"INVALID_AMOUNT","message":"El importe debe ser un entero positivo en centavos."}
+{
+  "code": "INVALID_AMOUNT",
+  "message": "El importe debe ser un entero positivo en centavos."
+}
 ```
 
-| HTTP | Códigos |
-| --- | --- |
-| 400 | INVALID_BODY (JSON inválido, objeto ausente o más de 65536 unidades UTF-16), INVALID_ACCOUNT, INVALID_AMOUNT, INVALID_CONCEPT, INVALID_TYPE, INVALID_DELAY |
-| 404 | ACCOUNT_NOT_FOUND (también en POST), MOVEMENT_NOT_FOUND, NOT_FOUND |
-| 500 | SIMULATED_ERROR |
+| HTTP | Códigos                                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400  | INVALID_BODY (JSON inválido, objeto ausente o más de 65536 unidades UTF-16), INVALID_ACCOUNT, INVALID_AMOUNT, INVALID_CONCEPT, INVALID_TYPE, INVALID_DELAY |
+| 404  | ACCOUNT_NOT_FOUND (también en POST), MOVEMENT_NOT_FOUND, NOT_FOUND                                                                                         |
+| 500  | SIMULATED_ERROR                                                                                                                                            |
