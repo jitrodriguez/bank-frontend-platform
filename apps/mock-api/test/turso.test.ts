@@ -1,17 +1,17 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test, onTestFinished } from 'vitest';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createClient } from '@libsql/client';
 import { initialize, persistent } from '../src/turso.ts';
 import { createMockServer } from '../src/server.ts';
 
-async function fixture(t) {
+async function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'demo-sql-'));
   const db = createClient({ url: 'file:' + join(dir, 'demo.db') });
-  t.after(() => {
+  onTestFinished(() => {
     db.close();
     rmSync(dir, { recursive: true, force: true });
   });
@@ -23,10 +23,14 @@ async function fixture(t) {
       '127.0.0.1',
     );
     await once(server, 'listening');
-    t.after(() => server.close());
-    const url = 'http://127.0.0.1:' + server.address().port + '/api/';
+    onTestFinished(() => {
+      server.close();
+    });
+    const address = server.address();
+    assert(address && typeof address !== 'string');
+    const url = 'http://127.0.0.1:' + address.port + '/api/';
     return {
-      get: async (path) => (await globalThis.fetch(url + path)).json(),
+      get: async (path: string) => (await globalThis.fetch(url + path)).json(),
       post: (ip = '192.0.2.1') =>
         globalThis.fetch(url + 'movements', {
           method: 'POST',
@@ -47,13 +51,13 @@ async function fixture(t) {
     db,
     a: await start(),
     b: await start(),
-    advance: (ms) => {
+    advance: (ms: number) => {
       now += ms;
     },
   };
 }
-test('AC-03/07/09 · dos instancias, inicialización idempotente y reinicio manual', async (t) => {
-  const { a, b, db } = await fixture(t);
+test('AC-03/07/09 · dos instancias, inicialización idempotente y reinicio manual', async () => {
+  const { a, b, db } = await fixture();
   assert.equal((await a.post()).status, 201);
   await initialize(db);
   assert.equal((await b.get('accounts/acc-1')).balanceCents, 124450);
@@ -62,8 +66,8 @@ test('AC-03/07/09 · dos instancias, inicialización idempotente y reinicio manu
   assert.equal((await a.get('accounts/acc-1')).balanceCents, 125000);
   assert.equal((await a.get('movements')).length, 2);
 });
-test('AC-04 · revierte alta y cuota si falla el saldo', async (t) => {
-  const { a, db } = await fixture(t);
+test('AC-04 · revierte alta y cuota si falla el saldo', async () => {
+  const { a, db } = await fixture();
   await db.execute(
     "CREATE TRIGGER stop BEFORE UPDATE ON accounts BEGIN SELECT RAISE(ABORT,'test'); END",
   );
@@ -72,8 +76,8 @@ test('AC-04 · revierte alta y cuota si falla el saldo', async (t) => {
   assert.equal((await a.get('accounts/acc-1')).balanceCents, 125000);
   assert.equal((await db.execute('SELECT * FROM quota')).rows.length, 0);
 });
-test('AC-08 · diez altas en ventana móvil y cuota independiente', async (t) => {
-  const { a, b, advance } = await fixture(t);
+test('AC-08 · diez altas en ventana móvil y cuota independiente', async () => {
+  const { a, b, advance } = await fixture();
   for (let i = 0; i < 10; i++) assert.equal((await a.post()).status, 201);
   advance(59999);
   assert.equal((await b.post()).status, 429);

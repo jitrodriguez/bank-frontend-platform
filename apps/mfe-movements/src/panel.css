@@ -1,0 +1,417 @@
+.bank-movements {
+  --navy: #002a8d;
+  --blue: #0043ce;
+  --accent: #ff7800;
+  --ink: #202e44;
+  --muted: #53647b;
+  --line: #dce4ef;
+  font:
+    16px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  container-type: inline-size;
+  text-align: left;
+}
+.bank-movements * {
+  box-sizing: border-box;
+}
+.bank-movements header {
+  background: var(--navy);
+  color: white;
+}
+.bank-movements header div,
+.bank-movements .title,
+.bank-movements button,
+.bank-movements .back,
+.bank-movements .identity,
+.bank-movements small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bank-movements header div {
+  max-width: 1160px;
+  margin: auto;
+  padding: 18px 5%;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.bank-movements .loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: var(--muted);
+}
+.bank-movements .loading span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+}
+.bank-movements .loading span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #edeff1;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bank-movements .loading span::before {
+    animation: movements-spin 1s linear infinite;
+  }
+}
+@keyframes movements-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bank-movements section {
+  max-width: 740px;
+  margin: auto;
+  padding: 60px 24px;
+}
+.bank-movements.embedded section {
+  padding: 12px 0;
+}
+.bank-movements .title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.bank-movements h1,
+.bank-movements h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+.bank-movements h1 {
+  color: var(--navy);
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.bank-movements button,
+.bank-movements a {
+  font: inherit;
+  text-decoration: none;
+  color: var(--blue);
+  font-weight: 600;
+}
+.bank-movements button,
+.bank-movements .back {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 10px 0;
+  width: fit-content;
+}
+.bank-movements button:hover,
+.bank-movements .back:hover {
+  text-decoration: underline;
+}
+.bank-movements .back {
+  margin-bottom: 20px;
+}
+.bank-movements :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+.bank-movements dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  margin: 0;
+  color: var(--muted);
+}
+.bank-movements dd {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bank-movements small {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bank-movements small svg {
+  width: 17px;
+  flex-shrink: 0;
+}
+.bank-movements .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.bank-movements .primary:not(:disabled):hover {
+  background: #dc6000;
+  text-decoration: none;
+}
+@media (prefers-contrast: more) {
+  .bank-movements .primary {
+    background: #ba4900;
+  }
+  .bank-movements .primary:not(:disabled):hover {
+    background: #973b00;
+  }
+}
+.bank-movements button.primary:disabled {
+  background: #606c7f;
+  cursor: wait;
+}
+.bank-movements :is(input:not([type='radio']), select) {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid #8694a9;
+  padding: 13px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+}
+.bank-movements .search {
+  position: relative;
+  display: block;
+  margin-bottom: 24px;
+}
+.bank-movements .search svg {
+  position: absolute;
+  left: 15px;
+  top: 14px;
+  color: var(--muted);
+}
+.bank-movements .search input[type='search'] {
+  padding-left: 46px;
+}
+.bank-movements :is(ul, form, article, .notice) {
+  padding: 24px;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 10px #002a8d0e;
+}
+.bank-movements section ul {
+  padding: 0;
+}
+.bank-movements li + li {
+  border-top: 1px solid var(--line);
+}
+.bank-movements .row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  padding: 22px;
+  gap: 16px;
+  color: var(--ink);
+}
+.bank-movements .row:hover {
+  background: #f5f8ff;
+  border-radius: 14px;
+}
+.bank-movements .initial {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 42px;
+  width: 42px;
+  background: var(--blue);
+  color: white;
+}
+.bank-movements .name {
+  overflow-wrap: anywhere;
+}
+.bank-movements .name span {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+.bank-movements .debit,
+.bank-movements .credit {
+  color: #bc243a;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bank-movements .credit,
+.bank-movements .success {
+  color: #00704a;
+}
+.bank-movements .success {
+  background: #e9faf3;
+  border-radius: 8px;
+  padding: 14px;
+}
+.bank-movements article h2 {
+  overflow-wrap: anywhere;
+}
+.bank-movements article strong {
+  font-size: 28px;
+  display: block;
+  background: #f1f5fb;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.bank-movements fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 26px;
+}
+.bank-movements :is(label, legend) {
+  font-weight: 600;
+}
+.bank-movements label {
+  display: grid;
+  gap: 6px;
+}
+.bank-movements .choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+.bank-movements .choice label {
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+}
+.bank-movements legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+.bank-movements input[type='radio'] {
+  accent-color: var(--blue);
+  width: 18px;
+  height: 18px;
+}
+.bank-movements [role='alert'] {
+  color: #b3261e;
+  font-weight: 500;
+}
+
+.bank-movements section:has(form) {
+  max-width: 520px;
+}
+.bank-movements section:has(form) .title {
+  justify-content: center;
+}
+.bank-movements form > fieldset {
+  padding-top: 8px;
+}
+.bank-movements .field {
+  position: relative;
+  min-width: 0;
+}
+.bank-movements .field > span:first-child {
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  left: 12px;
+  padding: 0 6px;
+  color: var(--muted);
+  background: white;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.bank-movements .field:focus-within > span:first-child {
+  color: var(--blue);
+}
+.bank-movements .field :is(input, select) {
+  height: 50px;
+  min-width: 0;
+  padding: 0 16px;
+  line-height: normal;
+  font-weight: 500;
+  border-color: #adb8c8;
+}
+.bank-movements .field select {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+}
+.bank-movements .account-field::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 19px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.bank-movements .field [aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.bank-movements .notice,
+.bank-movements .success,
+.bank-movements form > p {
+  text-align: center;
+}
+.bank-movements .problem h2 {
+  color: var(--navy);
+  margin: 16px 0 6px;
+}
+.bank-movements .problem p {
+  margin: 0 0 24px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.bank-movements button.primary {
+  width: min(250px, 100%);
+  justify-self: center;
+  justify-content: center;
+  margin-inline: auto;
+}
+@container (max-width:540px) {
+  .bank-movements section {
+    padding: 32px 16px;
+  }
+  .bank-movements h1 {
+    font-size: 24px;
+  }
+  .bank-movements .row {
+    padding: 16px 12px;
+    gap: 10px;
+    grid-template-columns: auto 1fr auto;
+    font-size: 14px;
+  }
+  .bank-movements .row svg {
+    display: none;
+  }
+  .bank-movements .initial {
+    width: 32px;
+    height: 32px;
+  }
+  .bank-movements .name span {
+    font-size: 12px;
+  }
+  .bank-movements .row strong {
+    max-width: 112px;
+  }
+  .bank-movements a.primary {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .bank-movements :is(form, article) {
+    padding: 18px;
+  }
+}

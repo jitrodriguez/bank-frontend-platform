@@ -6,7 +6,7 @@ Aprobada · [Plan](plan.md) · [Tareas](tasks.md)
 
 Permitir que quien evalúa la prueba abra la demo integrada o cada consumidor por separado y compruebe que un registro simulado modifica el saldo. Se usan cuatro proyectos Vercel del mismo repositorio y una base Turso para la [API simulada](../../apps/mock-api/README.md).
 
-La base `8093a3f` contiene [Cuentas](../006-mfe-accounts/spec.md). La validación integrada depende de incorporar el Shell (004) y Movimientos (007). Se excluyen datos bancarios reales, autenticación bancaria, cambios a la librería HTTP y la migración de pruebas de la 009.
+La rama integra Cuentas (006), Movimientos (007) y Vitest (009) desde `3404bd9`. La publicación automática del Shell requiere integrar la 004. Se excluyen datos bancarios reales, autenticación bancaria, cambios a la librería HTTP y la migración de pruebas de la 009.
 
 ## Requisitos funcionales
 

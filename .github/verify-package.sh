@@ -7,10 +7,30 @@ tsc="$PWD/node_modules/.bin/tsc"
 mkdir -p "$package_dir"
 pnpm --filter @bank/http-client pack --pack-destination "$package_dir"
 
+# Inspect the archive before installing it in an empty consumer.
+tar -tzf "$package_dir"/*.tgz > "$consumer/contents.txt"
+if grep -E '(^|/)(tests?|scripts|__tests__)/|vitest|\.(test|spec)\.' "$consumer/contents.txt"; then
+  echo "Unexpected testing files in HTTP package" >&2
+  exit 1
+fi
+
 # Resolve imports from the tarball only, outside the workspace.
 cd "$consumer"
 printf '%s\n' '{"private":true,"type":"module"}' > package.json
 npm install --ignore-scripts --no-audit --no-fund "$package_dir"/*.tgz
+npm ls --all --json > installed.json
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+function verify({dependencies = {}}) {
+  for (const [name, dependency] of Object.entries(dependencies)) {
+    if (name === 'vitest' || name.startsWith('@vitest/')) {
+      throw new Error('Unexpected runtime dependency: ' + name);
+    }
+    verify(dependency);
+  }
+}
+verify(JSON.parse(readFileSync('installed.json', 'utf8')));
+JS
 # Compile the example shipped in the installed README, without a workspace import.
 awk '/^<!-- example:movements -->/ { example=1; next }
      example && /^```ts$/ { code=1; next }

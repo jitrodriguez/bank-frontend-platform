@@ -14,11 +14,16 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm build && tsc -p tsconfig.test.json",
     "test": "pnpm run test:coverage",
-    "test:client": "pnpm build && node --test test/*.test.mjs",
-    "test:integration": "pnpm build && node --experimental-strip-types --test test/integration/*.test.mjs",
-    "test:coverage": "pnpm build && node scripts/test-coverage.mjs",
+    "test:client": "pnpm build && vitest run test/*.test.ts",
+    "test:integration": "pnpm build && vitest run test/integration/",
+    "test:coverage": "pnpm build && node --experimental-strip-types scripts/test-coverage.ts",
     "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "vitest": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12"
   }
 }

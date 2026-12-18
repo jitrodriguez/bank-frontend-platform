@@ -18,8 +18,8 @@
 
 - AC-01, AC-02, AC-06 y AC-07 — En Chromium se abrieron [las interfaces públicas](../../deploy/README.md) por separado y se recargó /cuentas/acc-1 en el Shell. Al bloquear la entrada de Movimientos, Cuentas siguió disponible. Desbloquear y pulsar Reintentar recuperó Mercado. El formulario integrado registró un abono ficticio de 550 centavos con 201. Otra sesión vio el nuevo movimiento.
 - AC-03 — El saldo de 124450 centavos y el débito persistieron tras volver a desplegar la función. El abono posterior restituyó el saldo de 125000.
-- AC-04, AC-08 y AC-09 — [Pruebas de almacenamiento](../../apps/mock-api/test/turso.test.mjs) ejecutadas con libSQL local aislado. Se indujo un fallo de actualización y se comprobaron dos IP y la expiración de la ventana. El reinicio se probó localmente, sin borrar la demo pública.
-- AC-05 — Sin credenciales de Turso pasaron instalación congelada, check, build y 67 pruebas de esta rama. Se revisaron los tres artefactos web buscando indicadores de secretos y el aviso de demo. Pendiente CI de la rama y repetir tras fusionar 004 y 007.
+- AC-04, AC-08 y AC-09 — [Pruebas de almacenamiento](../../apps/mock-api/test/turso.test.ts) ejecutadas con libSQL local aislado. Se indujo un fallo de actualización y se comprobaron dos IP y la expiración de la ventana. El reinicio se probó localmente, sin borrar la demo pública.
+- AC-05 — Sin credenciales de Turso pasaron instalación congelada, check, build y 67 pruebas de esta rama. Se revisaron los tres artefactos web buscando indicadores de secretos y el aviso de demo. Tras integrar la 007 y la 009 se migraron las tres pruebas de Turso a Vitest. Pendiente repetir la integración tras fusionar la 004.
 
 ## T-10 · Publicación selectiva (FR-09, AC-10)
 

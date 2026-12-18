@@ -3,10 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import process from 'node:process';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { isHttpClientError } from '@bank/http-client';
-import { withApi } from './with-api.mjs';
+import {
+  isHttpClientError,
+  type ResourceHttpClient,
+  type Resource,
+} from '@bank/http-client';
+import { withApi } from './with-api.ts';
 
 const credit = {
   accountId: 'acc-1',
@@ -14,19 +18,37 @@ const credit = {
   amountCents: 15000,
   concept: 'Crédito de prueba',
 };
-const account = (accounts, id) => accounts.find((item) => item.id === id);
-function movements(client) {
+type Account = { id: string; balanceCents: number; currency: string };
+type Movement = typeof credit & { id: string; currency: string };
+function account(accounts: Account[], id: string) {
+  const found = accounts.find((item) => item.id === id);
+  assert.ok(found);
+  return found;
+}
+function movements(client: ResourceHttpClient) {
   return {
-    list: client.resource((query = '') => client.get('/movements' + query)),
-    register: client.resource((body) => client.post('/movements', body)),
+    list: client.resource((query = '') =>
+      client.get<Movement[]>('/movements' + query),
+    ),
+    register: client.resource((body: typeof credit) =>
+      client.post<Movement>('/movements', body),
+    ),
   };
 }
 
-async function expectFailure(resource, arg, status, code) {
+async function expectFailure<A, T>(
+  resource: Resource<[A], T>,
+  arg: A,
+  status: number,
+  code: string,
+) {
   await assert.rejects(resource.execute(arg), (error) => {
     assert.ok(isHttpClientError(error));
     assert.equal(error.type, 'HTTP');
     assert.equal(error.status, status);
+    assert.ok(
+      error.data && typeof error.data === 'object' && 'code' in error.data,
+    );
     assert.equal(error.data.code, code);
     assert.equal(resource.getState().error, error);
     assert.equal(resource.getState().loading, false);
@@ -37,10 +59,16 @@ async function expectFailure(resource, arg, status, code) {
 test('[005 AC-01] cada servidor comienza con datos independientes', async () => {
   await withApi(async ({ client }) => {
     await client.post('/movements', credit);
-    assert.equal((await client.get('/accounts/acc-1')).balanceCents, 140000);
+    assert.equal(
+      (await client.get<Account>('/accounts/acc-1')).balanceCents,
+      140000,
+    );
   });
   await withApi(async ({ client }) => {
-    assert.equal((await client.get('/accounts/acc-1')).balanceCents, 125000);
+    assert.equal(
+      (await client.get<Account>('/accounts/acc-1')).balanceCents,
+      125000,
+    );
   });
 });
 
@@ -49,7 +77,7 @@ test('[005 AC-01] una aserción fallida libera puerto y suscripciones', async ()
     process.execPath,
     [
       '--experimental-strip-types',
-      fileURLToPath(import.meta.resolve('./failing-case.mjs')),
+      fileURLToPath(import.meta.resolve('./failing-case.ts')),
     ],
     { encoding: 'utf8', timeout: 10000 },
   );
@@ -66,11 +94,11 @@ test('[005 AC-01] una aserción fallida libera puerto y suscripciones', async ()
 test('[005 AC-02] listado, detalle y sustitución por una lista vacía', () =>
   withApi(async ({ client }) => {
     const accounts = client.resource((query = '') =>
-      client.get('/accounts' + query),
+      client.get<Account[]>('/accounts' + query),
     );
-    const direct = await client.get('/accounts');
+    const direct = await client.get<Account[]>('/accounts');
     assert.deepEqual(await accounts.execute(), direct);
-    const first = await client.get('/accounts/acc-1');
+    const first = await client.get<Account>('/accounts/acc-1');
     assert.deepEqual(first, account(direct, 'acc-1'));
     assert.equal(first.balanceCents, 125000);
     assert.equal(first.currency, 'PEN');
@@ -85,7 +113,7 @@ test('[005 AC-02] listado, detalle y sustitución por una lista vacía', () =>
 test('[005 AC-03] un crédito modifica solo la cuenta indicada', () =>
   withApi(async ({ client }) => {
     const { list, register } = movements(client);
-    const accounts = await client.get('/accounts');
+    const accounts = await client.get<Account[]>('/accounts');
     const before = await list.execute();
     const created = await register.execute(credit);
     assert.ok(created.id);
@@ -97,7 +125,7 @@ test('[005 AC-03] un crédito modifica solo la cuenta indicada', () =>
       after.filter((item) => item.id === created.id),
       [created],
     );
-    const balances = await client.get('/accounts');
+    const balances = await client.get<Account[]>('/accounts');
     assert.equal(account(accounts, 'acc-1').balanceCents, 125000);
     assert.equal(account(balances, 'acc-1').balanceCents, 140000);
     assert.deepEqual(account(balances, 'acc-2'), account(accounts, 'acc-2'));
@@ -134,14 +162,17 @@ test('[005 AC-04] tras un 500 se reintenta solo el refresco', () =>
         'GET /api/movements',
       ],
     );
-    assert.equal((await client.get('/accounts/acc-1')).balanceCents, 140000);
+    assert.equal(
+      (await client.get<Account>('/accounts/acc-1')).balanceCents,
+      140000,
+    );
   }));
 
 test('[005 AC-05] un importe inválido deja intactas las dos colecciones', () =>
   withApi(async ({ client }) => {
     const { list, register } = movements(client);
     const before = await list.execute();
-    const accounts = await client.get('/accounts');
+    const accounts = await client.get<Account[]>('/accounts');
     await expectFailure(
       register,
       { ...credit, amountCents: 0 },
@@ -149,15 +180,17 @@ test('[005 AC-05] un importe inválido deja intactas las dos colecciones', () =>
       'INVALID_AMOUNT',
     );
     assert.deepEqual(await list.execute(), before);
-    assert.deepEqual(await client.get('/accounts'), accounts);
+    assert.deepEqual(await client.get<Account[]>('/accounts'), accounts);
   }));
 
 test('[005 AC-06] el siguiente detalle limpia el error 404 al iniciar', () =>
   withApi(async ({ client, observe }) => {
-    const detail = client.resource((id) => client.get('/accounts/' + id));
+    const detail = client.resource((id: string) =>
+      client.get<Account>('/accounts/' + id),
+    );
     const states = observe(detail);
     await expectFailure(detail, 'inexistente', 404, 'ACCOUNT_NOT_FOUND');
-    assert.equal(states.at(-1).error, detail.getState().error);
+    assert.equal(states.at(-1)?.error, detail.getState().error);
     const retry = detail.execute('acc-1');
     assert.deepEqual(states.at(-1), {
       loading: true,
