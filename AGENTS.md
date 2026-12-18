@@ -12,6 +12,12 @@ Para una funcionalidad, un cambio de contrato público o un comportamiento con v
 
 Para erratas, ajustes de formato o refactorizaciones internas sin cambio observable, basta con explicar el cambio y su verificación en la PR. Si documentas código previo, distingue lo comprobado de lo pendiente.
 
+## Revisión por fases
+
+Para nuevas funcionalidades y cambios de contrato público, presenta primero la especificación y resuelve las dudas con quien solicita el cambio. Espera su aprobación antes de preparar el plan. Explica las alternativas y espera la aprobación del plan antes de generar tareas. Implementa cuando se autorice. Si el usuario ya autorizó varias fases juntas, respeta ese alcance.
+
+En Codex puedes usar la [skill SDD](.agents/skills/sdd/SKILL.md). Por ejemplo, `$sdd Error Handling` inicia la especificación y `$sdd plan Error Handling` prepara el plan tras aprobarla. También puedes seguir las fases con las plantillas sin instalar herramientas adicionales.
+
 ## Verificación
 
 Ejecuta `pnpm check` (ESLint, Prettier y tipos), `pnpm build` y `pnpm -r run test`. Para aislar un proyecto usa `pnpm --filter <paquete> run test`. Indica cualquier comprobación pendiente y revisa **Verify monorepo** en GitHub Actions.
