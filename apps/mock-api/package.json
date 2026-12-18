@@ -6,10 +6,14 @@
   "scripts": {
     "dev": "node --watch --experimental-strip-types src/server.ts",
     "start": "node --experimental-strip-types src/server.ts",
-    "test": "node --experimental-strip-types --test test/server.test.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8"
+    "@types/node": "^22.20.8",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }

@@ -8,3 +8,7 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+.demo-tools/
+.demo-build/
+.vercel/
