@@ -48,8 +48,19 @@ function current(path: string): Entry {
   const state = history.state;
   if (state?.shell?.path !== path) return { shell: { path } };
   const result: Entry = { shell: { path } };
-  if (isDetail(path) && isOrigin(state.shell.origin))
-    result.shell.origin = state.shell.origin;
+  if (isDetail(path)) {
+    // El Shell genera las rutas. Un UUID puede contener doce cifras seguidas.
+    const { origin } = state.shell;
+    if (
+      isOrigin(origin) &&
+      state.movements?.path === path &&
+      state.movements.origin === origin
+    ) {
+      result.shell.origin = origin;
+      result.movements = { path, origin };
+    }
+    return result;
+  }
   for (const panel of ['accounts', 'movements'] as const) {
     const value = presentation(state[panel]);
     if (value && (value.path === undefined || value.path === path))
