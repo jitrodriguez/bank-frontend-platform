@@ -1,3 +1,5 @@
+import { createResource } from './resource.js';
+export type { Resource, ResourceState } from './resource.js';
 import { failure } from './errors.js';
 import { execute, validateTimeout } from './transport.js';
 export { isHttpClientError, type HttpClientError } from './errors.js';
@@ -30,7 +32,11 @@ export interface HttpClient {
   delete<T = void>(path: string, options?: RequestOptions): Promise<T>;
 }
 
-export function createHttpClient(config: HttpClientConfig): HttpClient {
+export interface ResourceHttpClient extends HttpClient {
+  resource: typeof createResource;
+}
+
+export function createHttpClient(config: HttpClientConfig): ResourceHttpClient {
   let base: string;
   let defaults: Headers;
   let send: typeof fetch;
@@ -95,6 +101,7 @@ export function createHttpClient(config: HttpClientConfig): HttpClient {
   }
 
   return {
+    resource: createResource,
     get: (path, options) => request('GET', path, options),
     post: (path, body, options) => request('POST', path, options, body),
     put: (path, body, options) => request('PUT', path, options, body),
