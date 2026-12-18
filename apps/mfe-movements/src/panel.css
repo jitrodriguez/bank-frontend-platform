@@ -143,23 +143,32 @@
   width: 17px;
   flex-shrink: 0;
 }
-.bank-movements :is(.primary, button.primary) {
+.bank-movements .primary {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border-radius: 24px;
+  border-radius: 999px;
   padding: 12px 20px;
   background: var(--accent);
-  color: #101d35;
-  font-size: 14px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.25;
   font-weight: 700;
 }
-.bank-movements .primary:hover {
-  background: #ff963d;
+.bank-movements .primary:not(:disabled):hover {
+  background: #dc6000;
   text-decoration: none;
 }
-.bank-movements button:disabled {
-  opacity: 0.6;
+@media (prefers-contrast: more) {
+  .bank-movements .primary {
+    background: #ba4900;
+  }
+  .bank-movements .primary:not(:disabled):hover {
+    background: #973b00;
+  }
+}
+.bank-movements button.primary:disabled {
+  background: #606c7f;
   cursor: wait;
 }
 .bank-movements :is(input:not([type='radio']), select) {
@@ -324,7 +333,7 @@
   }
   .bank-movements a.primary {
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .bank-movements :is(form, article) {
     padding: 18px;
