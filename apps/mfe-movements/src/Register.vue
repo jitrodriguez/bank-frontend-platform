@@ -58,8 +58,9 @@ async function submit() {
   </p>
   <form v-else @submit.prevent="submit" novalidate>
     <fieldset :disabled="locked">
-      <label
-        >Cuenta<select
+      <label class="field account-field"
+        ><span>Cuenta</span
+        ><select
           v-model="accountId"
           :aria-invalid="attempted && !!errors.account"
         >
@@ -93,9 +94,9 @@ async function submit() {
           errors.type
         }}</span>
       </fieldset>
-      <label
-        >Importe {{ account ? 'en ' + account.currency : ''
-        }}<input
+      <label class="field"
+        ><span>Importe {{ account ? 'en ' + account.currency : '' }}</span
+        ><input
           v-model="value"
           inputmode="decimal"
           placeholder="0.00"
@@ -104,8 +105,9 @@ async function submit() {
           errors.amount
         }}</span></label
       >
-      <label
-        >Concepto<input
+      <label class="field"
+        ><span>Concepto</span
+        ><input
           v-model="concept"
           placeholder="Ej. Compra en mercado"
           :aria-invalid="attempted && !!errors.concept"

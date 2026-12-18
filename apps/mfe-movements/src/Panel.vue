@@ -102,7 +102,25 @@ function follow(event: MouseEvent) {
       >
         Este movimiento no existe.
       </p>
-      <div v-else-if="state.error" class="notice">
+      <div v-else-if="state.error" class="notice problem">
+        <svg aria-hidden="true" width="84" height="84" viewBox="0 0 84 84">
+          <circle cx="42" cy="42" r="41" fill="#e9faff" />
+          <circle
+            cx="42"
+            cy="42"
+            r="27"
+            stroke="#0065ff"
+            stroke-width="7"
+            fill="white"
+          />
+          <path
+            d="M42 29V44 M42 55v.2"
+            stroke="#ff7800"
+            stroke-linecap="round"
+            stroke-width="6"
+          />
+        </svg>
+        <h2>Algo salió mal</h2>
         <p role="alert">No pudimos cargar la información.</p>
         <button class="primary" @click="load">Reintentar</button>
       </div>

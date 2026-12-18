@@ -273,7 +273,7 @@
   padding: 0;
   min-width: 0;
   display: grid;
-  gap: 20px;
+  gap: 26px;
 }
 .bank-movements :is(label, legend) {
   font-weight: 600;
@@ -304,6 +304,82 @@
 .bank-movements [role='alert'] {
   color: #b3261e;
   font-weight: 500;
+}
+
+.bank-movements section:has(form) {
+  max-width: 520px;
+}
+.bank-movements section:has(form) .title {
+  justify-content: center;
+}
+.bank-movements form > fieldset {
+  padding-top: 8px;
+}
+.bank-movements .field {
+  position: relative;
+  min-width: 0;
+}
+.bank-movements .field > span:first-child {
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  left: 12px;
+  padding: 0 6px;
+  color: var(--muted);
+  background: white;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.bank-movements .field:focus-within > span:first-child {
+  color: var(--blue);
+}
+.bank-movements .field :is(input, select) {
+  height: 50px;
+  min-width: 0;
+  padding: 0 16px;
+  line-height: normal;
+  font-weight: 500;
+  border-color: #adb8c8;
+}
+.bank-movements .field select {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+}
+.bank-movements .account-field::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 19px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.bank-movements .field [aria-invalid='true'] {
+  border-color: #b3261e;
+}
+.bank-movements .notice,
+.bank-movements .success,
+.bank-movements form > p {
+  text-align: center;
+}
+.bank-movements .problem h2 {
+  color: var(--navy);
+  margin: 16px 0 6px;
+}
+.bank-movements .problem p {
+  margin: 0 0 24px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.bank-movements button.primary {
+  width: min(250px, 100%);
+  justify-self: center;
+  justify-content: center;
+  margin-inline: auto;
 }
 @container (max-width:540px) {
   .bank-movements section {
