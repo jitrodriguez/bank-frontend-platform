@@ -16,6 +16,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build && node --test test/*.test.mjs",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "test:client": "pnpm build && node --test test/*.test.mjs",
+    "test:integration": "pnpm build && node --experimental-strip-types --test test/integration/*.test.mjs"
   }
 }
