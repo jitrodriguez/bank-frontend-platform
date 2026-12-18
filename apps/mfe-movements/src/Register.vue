@@ -109,11 +109,15 @@ async function submit() {
         ><span>Concepto</span
         ><input
           v-model="concept"
+          aria-describedby="concept-hint"
           placeholder="Ej. Compra en mercado"
           :aria-invalid="attempted && !!errors.concept"
         /><span v-if="attempted && errors.concept" role="alert">{{
           errors.concept
         }}</span></label
+      >
+      <span id="concept-hint"
+        >El concepto será público. Escribe solo datos ficticios.</span
       >
       <button class="primary" :disabled="locked" type="submit">
         Registrar movimiento

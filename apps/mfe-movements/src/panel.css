@@ -315,6 +315,11 @@
 .bank-movements form > fieldset {
   padding-top: 8px;
 }
+.bank-movements #concept-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: -12px;
+}
 .bank-movements .field {
   position: relative;
   min-width: 0;
