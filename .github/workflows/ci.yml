@@ -50,23 +50,26 @@ jobs:
           pnpm --filter @bank/shell run test:e2e
 
       - name: Verify distributable HTTP client
-        id: package
         run: |
-          if node -e 'process.exit(require("./packages/http-client/package.json").version === "0.0.0" ? 0 : 1)'; then
-            echo "HTTP client is still a placeholder."
-            exit 0
-          fi
-          bash .github/verify-package.sh
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+          python3 -B .github/http_package.py
+          python3 -B .github/test_http_package.py "$RUNNER_TEMP"/http-package/*.tgz
 
       - name: Upload HTTP client
-        if: steps.package.outputs.ready == 'true'
+        id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bank-http-client
-          path: ${{ runner.temp }}/http-package/*.tgz
+          path: ${{ runner.temp }}/http-package/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Record HTTP artifact
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          test -n "$ARTIFACT_ID" && test -n "$ARTIFACT_DIGEST" || exit 1
+          echo "Actions artifact $ARTIFACT_ID, SHA-256 $ARTIFACT_DIGEST" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy affected projects

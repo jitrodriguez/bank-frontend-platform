@@ -1,24 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-package_dir="${RUNNER_TEMP:?}/http-package"
-consumer=$(mktemp -d "$RUNNER_TEMP/consumer.XXXXXX")
-tsc="$PWD/node_modules/.bin/tsc"
-mkdir -p "$package_dir"
-pnpm --filter @bank/http-client pack --pack-destination "$package_dir"
-
-# Inspect the archive before installing it in an empty consumer.
-tar -tzf "$package_dir"/*.tgz > "$consumer/contents.txt"
-if grep -E '(^|/)(tests?|scripts|__tests__)/|vitest|\.(test|spec)\.' "$consumer/contents.txt"; then
-  echo "Unexpected testing files in HTTP package" >&2
-  exit 1
+# Preserve the documented local command. Supplying an archive never repacks it.
+if [[ $# == 0 ]]; then
+  exec python3 -B .github/http_package.py
 fi
-
+archive=${1:?Expected an absolute path to a verified tarball}
+[[ "$archive" = /* && -f "$archive" && $# == 1 ]]
+consumer=$(mktemp -d "${RUNNER_TEMP:?}/consumer.XXXXXX")
+# Run the pinned compiler outside the workspace, without hoisted project types.
+cp -RL node_modules/typescript "$consumer/compiler"
+tsc="$consumer/compiler/bin/tsc"
 # Resolve imports from the tarball only, outside the workspace.
 cd "$consumer"
 printf '%s\n' '{"private":true,"type":"module"}' > package.json
-npm install --ignore-scripts --no-audit --no-fund "$package_dir"/*.tgz
+npm install --ignore-scripts --no-audit --no-fund "$archive"
+npm ls --all
 npm ls --all --json > installed.json
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import * as api from '@bank/http-client';
+assert.deepEqual(Object.keys(api).sort(), ['createHttpClient', 'isHttpClientError']);
+const entry = fileURLToPath(import.meta.resolve('@bank/http-client'));
+assert.equal(realpathSync(entry), process.cwd() + '/node_modules/@bank/http-client/dist/index.js');
+console.log(entry);
+JS
 node --input-type=module <<'JS'
 import {readFileSync} from 'node:fs';
 function verify({dependencies = {}}) {
@@ -148,5 +156,26 @@ const refreshed = await view.list.execute();
 if (refreshed[0]?.id !== created.id || renders !== before ||
     methods.join() !== 'GET,POST,GET,GET') throw new Error('Unexpected refresh');
 TS
-"$tsc" --strict --module nodenext --target es2022 index.ts
+if [[ -n "${HTTP_REFERENCE:-}" ]]; then
+  mkdir reference
+  echo '{"private":true,"type":"module"}' > reference/package.json
+  (cd reference && npm install --ignore-scripts --no-audit --no-fund "$HTTP_REFERENCE")
+  echo "export * from '@bank/http-client';" > reference/api.ts
+  cat > compatibility.ts <<'TS'
+import type * as A from '@bank/http-client';
+import type * as B from './reference/api.js';
+type Current = [typeof A, A.HttpClientConfig, A.RequestOptions, A.HttpClient,
+  A.ResourceHttpClient, A.HttpClientError, A.Resource<[number], string>, A.ResourceState<string>];
+type Previous = [typeof B, B.HttpClientConfig, B.RequestOptions, B.HttpClient,
+  B.ResourceHttpClient, B.HttpClientError, B.Resource<[number], string>, B.ResourceState<string>];
+declare const current: Current;
+declare const previous: Previous;
+const forward: Current = previous;
+const backward: Previous = current;
+TS
+  diff -ru reference/node_modules/@bank/http-client/dist node_modules/@bank/http-client/dist
+fi
+"$tsc" --version
+"$tsc" --strict --module esnext --moduleResolution bundler --target es2022 --noEmit ./*.ts
+"$tsc" --strict --module nodenext --target es2022 ./*.ts
 node index.js

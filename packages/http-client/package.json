@@ -1,6 +1,13 @@
 {
   "name": "@bank/http-client",
   "version": "0.3.0",
+  "description": "Cliente HTTP tipado basado en Fetch con errores, cancelación y estado observable por recurso.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jitrodriguez/bank-frontend-platform.git",
+    "directory": "packages/http-client"
+  },
   "type": "module",
   "files": [
     "dist"
