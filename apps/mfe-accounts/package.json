@@ -16,6 +16,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@bank/shell-contract": "workspace:*",
     "@module-federation/vite": "^1.26.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
