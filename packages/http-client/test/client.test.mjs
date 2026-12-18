@@ -5,7 +5,7 @@ import { test } from 'node:test';
 const { Response, AbortSignal } = globalThis;
 import { createHttpClient } from '@bank/http-client';
 
-test('preserva la ruta base y los parámetros sin compartir encabezados entre peticiones', async () => {
+test('[AC-01, AC-03] preserva la ruta base y los parámetros sin compartir encabezados entre peticiones', async () => {
   const api = createHttpClient({
     baseURL: '/api/',
     headers: { 'X-Channel': 'web', Accept: 'application/json' },
@@ -20,24 +20,28 @@ test('preserva la ruta base y los parámetros sin compartir encabezados entre pe
     headers: { 'x-channel': 'mobile', accept: 'application/json' },
   });
   const second = await api.get('accounts');
+  assert.equal(second.url, '/api/accounts');
   assert.equal(second.headers['x-channel'], 'web');
 });
 
-test('rechaza endpoints externos antes de enviar los encabezados', async () => {
+test('[AC-02] rechaza endpoints externos antes de enviar los encabezados', async (t) => {
+  const transport = t.mock.fn();
   const api = createHttpClient({
     baseURL: '/',
-    fetch: () => assert.fail('unexpected fetch'),
+    headers: { 'X-Channel': 'web' },
+    fetch: transport,
   });
   for (const url of [
     'https://example.org',
     '//example.org',
     '/\\example.org',
   ]) {
-    await assert.rejects(api.get(url), /relative endpoint/);
+    await assert.rejects(api.get(url), TypeError);
+    assert.equal(transport.mock.callCount(), 0);
   }
 });
 
-test('respeta Content-Type explícito, valores falsy y la señal recibida', async () => {
+test('[AC-04] respeta Content-Type explícito, valores falsy y la señal recibida', async () => {
   const signal = AbortSignal.timeout(5000);
   const api = createHttpClient({
     baseURL: '/api',
@@ -60,7 +64,7 @@ test('respeta Content-Type explícito, valores falsy y la señal recibida', asyn
   );
 });
 
-test('un POST fallido se rechaza sin reintentos', async () => {
+test('[AC-06] un POST fallido se rechaza sin reintentos', async () => {
   let attempts = 0;
   const api = createHttpClient({
     baseURL: '/api',
@@ -73,7 +77,7 @@ test('un POST fallido se rechaza sin reintentos', async () => {
   assert.equal(attempts, 1);
 });
 
-test('integra GET, POST, PUT y DELETE con un servidor HTTP', async (t) => {
+test('[AC-05] integra GET, POST, PUT y DELETE con un servidor HTTP', async (t) => {
   const server = createServer(async (req, res) => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
