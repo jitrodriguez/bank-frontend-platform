@@ -8,7 +8,12 @@ export interface Context {
   readonly accountId?: string;
   readonly confirmed?: boolean;
   readonly signal: AbortSignal;
-  readonly navigate: (path: string) => void;
+  readonly navigate: (path: string, state?: unknown) => void;
+  readonly entry?: {
+    readonly state: unknown;
+    readonly replace: (state: unknown) => void;
+    readonly back: () => void;
+  };
   readonly registered: (accountId: string) => void;
 }
 export function mount(container: HTMLElement, context: Context) {

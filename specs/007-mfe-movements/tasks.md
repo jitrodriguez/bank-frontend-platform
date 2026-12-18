@@ -27,3 +27,16 @@ Los [diez casos de Vitest](../../apps/mfe-movements/test/movements.test.ts) usan
 3. **AC-08** — Con una nueva instancia de la API y las compilaciones de Shell, Cuentas y Movimientos en orígenes separados, abrir /movimientos/nuevo y registrar el mismo cargo una vez. Se mostró la confirmación en /cuentas/acc-1, saldo de S/ 1,244.50 en React y un único Café junto a Mercado en Vue. Se comprobó la ausencia de Depósito y un GET por panel. Se usaron copias locales de los otros worktrees, sin modificar sus archivos.
 
 Repetir la integración al reunir las tres ramas. Consultar Verify monorepo en la PR para la verificación remota.
+
+## Regreso contextual
+
+- T-12 · FR-08 y FR-09, AC-12. Probar origen de cuenta, búsqueda, posición y filtro.
+- T-13 · FR-08 y FR-09, AC-13. Comprobar enlace, Atrás y Adelante en ambos modos.
+- T-14 · FR-08 y FR-10, AC-14. Verificar entrada directa y contexto inválido y filtros sensibles.
+- T-15 · FR-09, AC-15. Demorar la respuesta y contar las solicitudes por regreso.
+
+### Verificación de T-12 a T-15
+
+- [Pruebas de Movimientos](../../apps/mfe-movements/test/movements.test.ts) · AC-12 a AC-15 cubren la delegación al Shell, el historial autónomo, la compatibilidad v1, los estados inválidos, la espera del GET, el límite de scroll y el desmontaje.
+- Chromium local con Vue y React compilados y el Shell 004 en un directorio temporal. Simular 120 movimientos de dos cuentas y demorar el listado 200 ms. Buscar «Mer», centrar la fila 13, abrirla y recargar el detalle. Usar el enlace, Adelante y Atrás. Repetir en ambas cuentas y volver a acc-1 con «Café». Verificar también el acceso directo en ambos modos.
+- Se recuperaron el filtro y la posición en cada regreso. Cada recorrido produjo tres GET de listado, uno inicial y uno por cada regreso. El detalle directo volvió al listado general. Pasaron pnpm check, pnpm build y pnpm -r run test. Pendiente de verificar en Vercel tras integrar ambas ramas.
