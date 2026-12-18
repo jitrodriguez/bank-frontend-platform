@@ -12,22 +12,22 @@ Usa la versión de Node de `.nvmrc` y la de pnpm de `package.json`. Instala con 
 | `pnpm --filter @bank/http-client run test:integration` | Probar la API pública contra `apps/mock-api` con Fetch real. Comprueba saldos, movimientos, errores HTTP y recuperación sin duplicar registros.                         |
 | `pnpm --filter @bank/http-client run test:coverage`    | Ejecutar ambas suites y los controles del informe de cobertura. Es la misma verificación que ejecuta `pnpm --filter @bank/http-client run test`.                        |
 
-Los tres comandos compilan el cliente. Las suites parciales sirven para diagnosticar casos concretos. En CI, **Verify monorepo** ejecuta la suite completa mediante `pnpm -r run test` y después instala el paquete en un consumidor externo.
+Los tres comandos compilan el cliente. Vitest ejecuta las pruebas TypeScript en Node. Para verificar sus tipos y los de los auxiliares usa `pnpm check`. Para repetir un caso tras compilar, ejecuta `pnpm --filter @bank/http-client exec vitest run test/error-handling.test.ts -t "AC-13"`. Las suites parciales sirven para diagnosticar casos concretos. En CI, **Verify monorepo** ejecuta la suite completa mediante `pnpm -r run test` y después instala el paquete en un consumidor externo.
 
 ### Interpretar la cobertura
 
-Consulta la fila `all files` del informe. Se exige **al menos un 95 % en cada métrica** del conjunto de módulos JavaScript de `dist`. Las líneas indican código ejecutado, las ramas indican caminos recorridos y las funciones indican cuáles fueron llamadas. Los totales se calculan sobre los recuentos de todo el paquete. Las filas por archivo ayudan a localizar huecos. Las aplicaciones, pruebas y dependencias quedan fuera.
+Consulta la fila `All files` del informe V8 de Vitest. Se exige **al menos un 95 % en cada métrica** del conjunto de módulos JavaScript de `dist`. Las líneas indican código ejecutado, las ramas indican caminos recorridos y las funciones indican cuáles fueron llamadas. Los totales se calculan sobre los recuentos de todo el paquete. Las filas por archivo ayudan a localizar huecos. Las aplicaciones, pruebas y dependencias quedan fuera.
 
-El proceso falla si falta un módulo en el informe LCOV aunque los porcentajes restantes sean altos. Ante «Sin cobertura registrada», revisa si el archivo se carga en las pruebas o es una salida antigua de compilación. El informe temporal se elimina al terminar. La consola conserva el resumen y las líneas pendientes.
+El proceso falla si falta un módulo en el informe LCOV aunque los porcentajes restantes sean altos. Ante «Sin cobertura registrada», compara el inventario de `dist/` con el informe. Los módulos sin ejecutar también deben aparecer. El informe temporal se elimina al terminar. La consola conserva el resumen y las líneas pendientes.
 
 ### Reproducir un fallo de CI
 
 1. Usa el mismo commit y ejecuta `pnpm check`, `pnpm build` y `pnpm -r run test`. Si falla una aserción, identifica su archivo y el criterio indicado en el nombre del caso. Repite la suite parcial correspondiente. Un error `listen EPERM` indica que el entorno restringe el servidor local.
-2. Para comprobar el cierre tras un fallo, ejecuta `node --experimental-strip-types packages/http-client/test/integration/failing-case.mjs` después de compilar. Este caso aislado debe terminar con código 1 y el mensaje `intentional teardown check`. La prueba principal comprueba esa salida y la liberación del puerto.
+2. Para comprobar el cierre tras un fallo, ejecuta `node --experimental-strip-types packages/http-client/test/integration/failing-case.ts` después de compilar. Este caso aislado debe terminar con código 1 y el mensaje `intentional teardown check`. La prueba principal comprueba esa salida y la liberación del puerto.
 3. Para diagnosticar cobertura, ejecuta `pnpm --filter @bank/http-client run test:coverage`. Los casos de `test/quality` comprueban los límites y los informes incompletos con muestras locales. Para ensayar un umbral deliberadamente más alto en la suite parcial, usa el siguiente comando tras compilar. En la versión 0.3.0 se espera código 1 por cobertura de ramas inferior al 100 %.
 
 ```sh
-node --experimental-test-coverage --test-coverage-include='packages/http-client/dist/**/*.js' --test-coverage-branches=100 --test packages/http-client/test/resource.test.mjs
+pnpm --filter @bank/http-client exec vitest run test/resource.test.ts --coverage --coverage.thresholds.branches=100
 ```
 
 ## Probar el paquete instalado
