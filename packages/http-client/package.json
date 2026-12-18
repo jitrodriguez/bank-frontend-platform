@@ -15,7 +15,10 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build && node --test test/*.test.mjs",
+    "test": "pnpm run test:coverage",
+    "test:client": "pnpm build && node --test test/*.test.mjs",
+    "test:integration": "pnpm build && node --experimental-strip-types --test test/integration/*.test.mjs",
+    "test:coverage": "pnpm build && node scripts/test-coverage.mjs",
     "prepack": "pnpm build"
   }
 }
