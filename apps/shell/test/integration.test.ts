@@ -282,3 +282,17 @@ it.each([
   expect(location.pathname).toBe('/movimientos');
   expect(ctx.entry!.state).toBeUndefined();
 });
+
+it('[AC-05] conserva el origen con un UUID de movimiento terminado en doce cifras', async () => {
+  let ctx!: MountContext;
+  await open('/cuentas/acc-1', async () =>
+    moduleWith((el, context) => {
+      ctx = context;
+      return basic.mount(el, context);
+    }),
+  );
+  const path = '/movimientos/abcdefab-cdef-4321-aaaa-123456789012';
+  ctx.navigate(path);
+  await tick();
+  expect(ctx.entry?.state).toEqual({ path, origin: '/cuentas/acc-1' });
+});
