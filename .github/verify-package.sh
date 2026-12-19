@@ -3,6 +3,7 @@ set -euo pipefail
 
 package_dir="${RUNNER_TEMP:?}/http-package"
 consumer=$(mktemp -d "$RUNNER_TEMP/consumer.XXXXXX")
+scripts="$PWD/.github"
 tsc="$PWD/node_modules/.bin/tsc"
 mkdir -p "$package_dir"
 pnpm --filter @bank/http-client pack --pack-destination "$package_dir"
@@ -31,11 +32,7 @@ function verify({dependencies = {}}) {
 }
 verify(JSON.parse(readFileSync('installed.json', 'utf8')));
 JS
-# Compile the example shipped in the installed README, without a workspace import.
-awk '/^<!-- example:movements -->/ { example=1; next }
-     example && /^```ts$/ { code=1; next }
-     code && /^```$/ { exit }
-     code { print }' node_modules/@bank/http-client/README.md > movements.ts
+node "$scripts/verify-docs.mjs"
 cat > index.ts <<'TS'
 import { createHttpClient, isHttpClientError, type HttpClientError } from '@bank/http-client';
 
@@ -148,5 +145,6 @@ const refreshed = await view.list.execute();
 if (refreshed[0]?.id !== created.id || renders !== before ||
     methods.join() !== 'GET,POST,GET,GET') throw new Error('Unexpected refresh');
 TS
-"$tsc" --strict --module nodenext --target es2022 index.ts
+"$tsc" --strict --module nodenext --target es2022 *.ts
+node --experimental-strip-types "$scripts/run-docs.mjs"
 node index.js
