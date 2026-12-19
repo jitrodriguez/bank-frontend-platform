@@ -1,0 +1,56 @@
+name: HTTP client artifact inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version
+        required: true
+        type: string
+      sha:
+        description: Full main commit SHA
+        required: true
+        type: string
+      run:
+        description: CI run ID
+        required: true
+        type: string
+      attempt:
+        description: CI attempt
+        required: true
+        type: string
+      artifact:
+        description: Artifact ID
+        required: true
+        type: string
+      container:
+        description: Artifact SHA-256 from CI summary
+        required: true
+        type: string
+      sha256:
+        description: Tarball SHA-256 from CI summary
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: inspect-http-client-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main' && github.repository == 'jitrodriguez/bank-frontend-platform'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Simulate selection without publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUTS: ${{ toJSON(inputs) }}
+        run: python3 -B .github/http_selection.py
