@@ -24,6 +24,12 @@ body {
 .shell-header > div {
   justify-content: space-between;
 }
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
 .shell-header a {
   color: inherit;
   text-decoration: none;

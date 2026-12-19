@@ -26,10 +26,4 @@ cat > vercel.json <<'JSON'
  "rewrites":[{"source":"/cuentas/:path*","destination":"/index.html"},{"source":"/movimientos/:path*","destination":"/index.html"}]
 }
 JSON
-node --input-type=module <<'JS'
-import {readFileSync,writeFileSync} from 'node:fs'
-const html=readFileSync('index.html','utf8')
-const banner='<div style="padding:9px 16px;background:#fff2d7;color:#442e00;text-align:center;font:14px/1.45 system-ui"><strong>Demo pública independiente · Sin operaciones reales.</strong> Los registros son visibles para todos. Usa solo datos ficticios.</div>'
-writeFileSync('index.html',html.replace('<body>','<body>'+banner))
-JS
 echo "$out"
