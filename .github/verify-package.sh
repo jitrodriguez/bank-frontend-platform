@@ -7,6 +7,7 @@ if [[ $# == 0 ]]; then
 fi
 archive=${1:?Expected an absolute path to a verified tarball}
 [[ "$archive" = /* && -f "$archive" && $# == 1 ]]
+scripts="$PWD/.github"
 consumer=$(mktemp -d "${RUNNER_TEMP:?}/consumer.XXXXXX")
 # Run the pinned compiler outside the workspace, without hoisted project types.
 cp -RL node_modules/typescript "$consumer/compiler"
@@ -39,11 +40,7 @@ function verify({dependencies = {}}) {
 }
 verify(JSON.parse(readFileSync('installed.json', 'utf8')));
 JS
-# Compile the example shipped in the installed README, without a workspace import.
-awk '/^<!-- example:movements -->/ { example=1; next }
-     example && /^```ts$/ { code=1; next }
-     code && /^```$/ { exit }
-     code { print }' node_modules/@bank/http-client/README.md > movements.ts
+node "$scripts/verify-docs.mjs"
 cat > index.ts <<'TS'
 import { createHttpClient, isHttpClientError, type HttpClientError } from '@bank/http-client';
 
@@ -178,4 +175,5 @@ fi
 "$tsc" --version
 "$tsc" --strict --module esnext --moduleResolution bundler --target es2022 --noEmit ./*.ts
 "$tsc" --strict --module nodenext --target es2022 ./*.ts
+node --experimental-strip-types "$scripts/run-docs.mjs"
 node index.js
